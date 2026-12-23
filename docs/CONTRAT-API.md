@@ -193,13 +193,70 @@ Erreurs : `400` (corps ou identifiant invalide), `404` (cours inexistant), `409`
 
 ---
 
-## 4. Règles transverses
+## 4. Teachers — collection `teachers`
+
+### Champs
+
+| Champ | Type JSON | Requis | Règles | Exemple |
+|---|---|---|---|---|
+| `firstName` | string | oui | Non vide, espaces supprimés | `"Safa"` |
+| `lastName` | string | oui | Non vide, espaces supprimés | `"Ziedi"` |
+| `email` | string | oui | Email valide, **minuscules**, **unique** | `"safa.ziedi@example.com"` |
+| `specialty` | string | oui | Non vide, espaces supprimés | `"Développement Web"` |
+
+Réponse : `_id` et `__v` générés par MongoDB.
+
+### Routes (2 seulement)
+
+| Méthode | Route | Rôle | Succès | Erreurs |
+|---|---|---|---|---|
+| `POST` | `/teachers` | Créer un enseignant | `201` | `400`, `409` |
+| `GET` | `/teachers/:id` | Consulter un enseignant | `200` | `400`, `404` |
+
+Pas de liste, pas de `PATCH`, pas de `DELETE` pour Teachers.
+
+### `POST /teachers`
+
+```json
+{
+  "firstName": "Safa",
+  "lastName": "Ziedi",
+  "email": "SAFA.ZIEDI@Example.com",
+  "specialty": "Développement Web"
+}
+```
+
+Réponse `201` (email normalisé en minuscules) :
+
+```json
+{
+  "firstName": "Safa",
+  "lastName": "Ziedi",
+  "email": "safa.ziedi@example.com",
+  "specialty": "Développement Web",
+  "_id": "665f1c2a9b1e4a001234567a",
+  "__v": 0
+}
+```
+
+| Erreur | Statut | Exemple de message |
+|---|---|---|
+| Champ manquant, email invalide, champ inconnu | `400` | messages de validation |
+| Email déjà utilisé (même à une autre casse) | `409` | `Cet email est déjà utilisé` |
+
+### `GET /teachers/:id`
+
+- `200` avec le document.
+- `400` (`Identifiant invalide`).
+- `404` (`Enseignant introuvable`).
+
+## 5. Règles transverses
 
 - **Unicité :** email en minuscules, code en majuscules (DTO + schéma). Index unique MongoDB ; le service intercepte `code === 11000` et renvoie `409`, y compris en `PATCH`.
 - **Identifiants :** `Types.ObjectId.isValid(id)` avant `findOne`, `update`, `remove` → `400` sinon. Mongoose ne trouve rien → `404`. Aucun `CastError` ni `ValidationError` Mongoose ne doit finir en `500`.
-- **Hors périmètre :** authentification, rôles, front-end, liste des étudiants, pagination, recherche, tri, filtres, `PUT`, troisième module.
+- **Hors périmètre :** authentification, rôles, front-end, liste des étudiants, pagination, recherche, tri, filtres, `PUT`.
 
-## 5. Checklist de test (17 scénarios)
+## 5. Checklist de test (21 scénarios)
 
 Coche chaque ligne dans Swagger ou Postman. Si une ligne échoue, corrige-la avant de passer à la suivante.
 
@@ -228,5 +285,12 @@ Coche chaque ligne dans Swagger ou Postman. Si une ligne échoue, corrige-la ava
 - [ ] 15. `PATCH /courses/:id` — corps invalide → `400`
 - [ ] 16. `DELETE /courses/:id` — suppression → `200`
 - [ ] 17. `GET /courses/:id` — cours supprimé → `404`
+
+**Teachers (4 scénarios)**
+
+- [ ] 18. `POST /teachers` — enseignant valide → `201`
+- [ ] 19. `POST /teachers` — email déjà utilisé → `409`
+- [ ] 20. `GET /teachers/:id` — enseignant existant → `200`
+- [ ] 21. `GET /teachers/:id` — identifiant mal formé → `400`
 
 La collection Postman reprend et complète cette liste (`docs/TACHES-KARIM.md`).
