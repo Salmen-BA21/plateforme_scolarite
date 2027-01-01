@@ -13,12 +13,12 @@ export class CoursesService {
     return this.courseModel.create(createCourseDto);
   }
 
-  findAll() {
-    return `This action returns all courses`;
+   findAll() {
+    return this.courseModel.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} course`;
+  findOne(id: string) {
+    return this.courseModel.findById(id);
   }
 
   update(id: number, updateCourseDto: UpdateCourseDto) {
