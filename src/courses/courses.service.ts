@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { CreateCourseDto } from './dto/create-course.dto.js';
 import { UpdateCourseDto } from './dto/update-course.dto.js';
+import { Course } from './schemas/course.schema.js';
 
 @Injectable()
 export class CoursesService {
+  constructor(@InjectModel(Course.name) private courseModel: Model<Course>) {}
+
   create(createCourseDto: CreateCourseDto) {
-    return 'This action adds a new course';
+    return this.courseModel.create(createCourseDto);
   }
 
   findAll() {
