@@ -26,7 +26,7 @@ export class CoursesService {
       returnDocument: 'after',
     });
   }
-  remove(id: number) {
-    return `This action removes a #${id} course`;
+   remove(id: string) {
+    return this.courseModel.findByIdAndDelete(id);
   }
 }
