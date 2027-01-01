@@ -21,10 +21,11 @@ export class CoursesService {
     return this.courseModel.findById(id);
   }
 
-  update(id: number, updateCourseDto: UpdateCourseDto) {
-    return `This action updates a #${id} course`;
+   update(id: string, updateCourseDto: UpdateCourseDto) {
+    return this.courseModel.findByIdAndUpdate(id, updateCourseDto, {
+      returnDocument: 'after',
+    });
   }
-
   remove(id: number) {
     return `This action removes a #${id} course`;
   }
